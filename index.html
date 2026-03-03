@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IronPulse - Gestão Inteligente para Academias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --primary: #FF5500;
+            --success: #10B981;
+            --error: #EF4444;
+            --text-main: #FFFFFF;
+            --text-sec: #D1D5DB;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Slider Container */
+        #slider-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Slides */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease-in-out, transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translateX(100px) scale(0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem;
+            background: var(--bg-dark);
+        }
+
+        /* Varied Gradients for Slides - Mais Laranja */
+        .slide:nth-child(odd) {
+            background: radial-gradient(circle at top left, rgba(255, 85, 0, 0.25), var(--bg-dark) 70%);
+        }
+        .slide:nth-child(even) {
+            background: radial-gradient(circle at bottom right, rgba(255, 85, 0, 0.20), var(--bg-dark) 75%);
+        }
+        .slide:nth-child(3n) {
+            background: radial-gradient(circle at center, rgba(255, 85, 0, 0.15), var(--bg-dark) 80%);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) scale(1);
+        }
+
+        .slide.exit {
+            transform: translateX(-100px) scale(0.95);
+        }
+
+        /* Animations for elements inside active slide */
+        .slide > * {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .slide.active > h1, .slide.active > h2 {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.2s;
+        }
+
+        .slide.active > p, .slide.active > .content-wrapper, .slide.active > .grid-2-col, .slide.active > .canvas-grid {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.4s;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 0 0 30px rgba(255, 85, 0, 0.4);
+            letter-spacing: -2px;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 0 0 15px rgba(255, 85, 0, 0.2);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        p, li {
+            font-size: 1.125rem;
+            color: var(--text-sec);
+            line-height: 1.6;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(255, 85, 0, 0.2);
+            border-color: rgba(255, 85, 0, 0.4);
+        }
+
+        /* Layouts */
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Image Placeholder */
+        .img-placeholder {
+            background-color: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(5px);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-sec);
+            font-weight: 600;
+            text-align: center;
+            padding: 2rem;
+            min-height: 300px;
+            width: 100%;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        .img-placeholder:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(255, 85, 0, 0.15);
+            border-color: rgba(255, 85, 0, 0.8);
+            background-color: rgba(255, 85, 0, 0.05);
+        }
+
+        /* Navigation Buttons */
+        .nav-btn {
+            position: fixed;
+            bottom: 2rem;
+            background: var(--primary);
+            color: var(--text-main);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 85, 0, 0.4);
+            transition: transform 0.2s, background 0.2s, opacity 0.3s;
+            z-index: 100;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            background: #e64d00;
+        }
+
+        .nav-btn:disabled {
+            background: #333;
+            color: #777;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+            opacity: 0.5;
+        }
+
+        #prev-btn {
+            left: 2rem;
+        }
+
+        #next-btn {
+            right: 2rem;
+        }
+
+        /* Specific Slide Styles */
+        /* Slide 4: Flowchart */
+        .flowchart {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .flow-step {
+            background: var(--glass-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            font-weight: 600;
+        }
+        .flow-arrow {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(5px); }
+            100% { opacity: 0.5; transform: translateX(0); }
+        }
+
+        /* Slide 5: Canvas */
+        .canvas-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 1rem;
+            width: 100%;
+            height: 60vh;
+        }
+        .canvas-block {
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+        .canvas-block h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        .cb-partners { grid-column: 1; grid-row: 1 / 3; }
+        .cb-activities { grid-column: 2; grid-row: 1; }
+        .cb-resources { grid-column: 2; grid-row: 2; }
+        .cb-value { grid-column: 3; grid-row: 1 / 3; }
+        .cb-relations { grid-column: 4; grid-row: 1; }
+        .cb-channels { grid-column: 4; grid-row: 2; }
+        .cb-segments { grid-column: 5; grid-row: 1 / 3; }
+        .cb-costs { grid-column: 1 / 4; grid-row: 3; }
+        .cb-revenue { grid-column: 4 / 6; grid-row: 3; }
+
+        /* Slide 6: Colors */
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+        }
+        .color-item:hover {
+            transform: translateX(10px);
+        }
+        .color-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid var(--glass-border);
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            z-index: 101;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF5500, #ff8800);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 0 10px rgba(255, 85, 0, 0.5);
+        }
+
+        /* Slide indicator */
+        .slide-indicator {
+            position: fixed;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-sec);
+            font-weight: 600;
+            z-index: 100;
+            background: var(--glass-bg);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="slider-container">
+        <!-- Slide 1: Capa -->
+        <section class="slide active">
+            <h1>IronPulse</h1>
+            <p style="font-size: 1.5rem; color: var(--text-sec); text-align: center; max-width: 600px;">Gestão Inteligente para Academias</p>
+        </section>
+
+        <!-- Slide 2: O Desafio -->
+        <section class="slide">
+            <h2>O Desafio vs Nossa Visão</h2>
+            <div class="grid-2-col">
+                <div class="glass-card">
+                    <h3>A Proposta Original</h3>
+                    <ul style="list-style-position: inside; margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;">Uso de caderno físico para anotações.</li>
+                        <li style="margin-bottom: 0.5rem;">Perda de pagamentos e controle financeiro falho.</li>
+                        <li style="margin-bottom: 0.5rem;">Overbooking em aulas disputadas.</li>
+                        <li>Falta de autonomia do aluno.</li>
+                    </ul>
+                </div>
+                <div class="glass-card" style="border-color: var(--primary); background: rgba(255, 85, 0, 0.05);">
+                    <h3 style="color: var(--primary);">Nossa Visão</h3>
+                    <ul style="list-style-position: inside; margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;">Digitalização completa dos processos.</li>
+                        <li style="margin-bottom: 0.5rem;">Rastreabilidade de pagamentos e acessos.</li>
+                        <li style="margin-bottom: 0.5rem;">Garantia de regras (bloqueio de inadimplentes).</li>
+                        <li>Gestão inteligente e automatizada.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Escopo da Solução -->
+        <section class="slide">
+            <h2>Escopo da Solução</h2>
+            <div class="grid-2-col">
+                <div class="glass-card">
+                    <h3>Requisitos Funcionais</h3>
+                    <ul style="list-style-position: inside; margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;"><strong>CRUD:</strong> Gestão de alunos, planos e modalidades.</li>
+                        <li style="margin-bottom: 0.5rem;"><strong>Financeiro:</strong> Controle de mensalidades e pagamentos.</li>
+                        <li style="margin-bottom: 0.5rem;"><strong>Agenda:</strong> Marcação de aulas e controle de capacidade.</li>
+                        <li><strong>Autoatendimento:</strong> Portal exclusivo para o aluno.</li>
+                    </ul>
+                </div>
+                <div class="glass-card">
+                    <h3>Requisitos Não Funcionais</h3>
+                    <ul style="list-style-position: inside; margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;"><strong>Usabilidade:</strong> Interface visual intuitiva e moderna.</li>
+                        <li style="margin-bottom: 0.5rem;"><strong>Segurança:</strong> Proteção de dados e acessos restritos.</li>
+                        <li style="margin-bottom: 0.5rem;"><strong>Performance:</strong> Respostas rápidas e sistema em nuvem.</li>
+                        <li><strong>Disponibilidade:</strong> Acesso 24/7.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Fluxogramas -->
+        <section class="slide">
+            <h2>Fluxogramas Principais</h2>
+            <div class="content-wrapper">
+                <div class="glass-card">
+                    <h3>Fluxo 1: Remoção Segura (Inadimplência)</h3>
+                    <div class="flowchart" style="margin-top: 1.5rem;">
+                        <div class="flow-step">Verificação de Pagamento</div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step" style="border-color: var(--error); color: #ff8888;">Status: Atrasado</div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step">Bloqueio na Catraca</div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step">Notificação ao Aluno</div>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <h3>Fluxo 2: Auto-Agendamento</h3>
+                    <div class="flowchart" style="margin-top: 1.5rem;">
+                        <div class="flow-step">Acesso ao Portal</div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step">Escolha da Aula</div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step" style="border-color: var(--success); color: #88ffcc;">Validação de Vaga</div>
+                        <div class="flow-arrow">➔</div>
+                        <div class="flow-step">Confirmação</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Business Model Canvas -->
+        <section class="slide">
+            <h2>Business Model Canvas</h2>
+            <div class="canvas-grid">
+                <div class="glass-card canvas-block cb-partners">
+                    <h4>Parcerias Principais</h4>
+                    <p>Fornecedores de catracas, Gateways de pagamento.</p>
+                </div>
+                <div class="glass-card canvas-block cb-activities">
+                    <h4>Atividades</h4>
+                    <p>Desenvolvimento, Suporte, Vendas.</p>
+                </div>
+                <div class="glass-card canvas-block cb-resources">
+                    <h4>Recursos</h4>
+                    <p>Plataforma Cloud, Equipe Tech.</p>
+                </div>
+                <div class="glass-card canvas-block cb-value" style="border-color: var(--primary); background: rgba(255,85,0,0.05);">
+                    <h4>Proposta de Valor</h4>
+                    <p>SaaS para academias. Fim do erro manual. Gestão centralizada e autonomia para o aluno.</p>
+                </div>
+                <div class="glass-card canvas-block cb-relations">
+                    <h4>Relação</h4>
+                    <p>Suporte online, Comunidade.</p>
+                </div>
+                <div class="glass-card canvas-block cb-channels">
+                    <h4>Canais</h4>
+                    <p>Site, Redes Sociais, Indicação.</p>
+                </div>
+                <div class="glass-card canvas-block cb-segments">
+                    <h4>Segmentos</h4>
+                    <p>Academias de pequeno e médio porte, Studios, Crossfit.</p>
+                </div>
+                <div class="glass-card canvas-block cb-costs">
+                    <h4>Estrutura de Custos</h4>
+                    <p>Infraestrutura Cloud, Marketing, Folha de Pagamento.</p>
+                </div>
+                <div class="glass-card canvas-block cb-revenue">
+                    <h4>Fontes de Receita</h4>
+                    <p>Assinatura Mensal (SaaS), Taxa de Setup.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Identidade Visual -->
+        <section class="slide">
+            <h2>Identidade Visual</h2>
+            <div class="grid-2-col" style="align-items: center;">
+                <div class="glass-card">
+                    <div class="color-item">
+                        <div class="color-circle" style="background-color: #121212;"></div>
+                        <div>
+                            <h3 style="margin-bottom: 0.2rem;">Dark Mode (#121212)</h3>
+                            <p style="font-size: 1rem;">Redução de fadiga visual, elegância e foco no conteúdo.</p>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-circle" style="background-color: #FF5500; box-shadow: 0 0 15px rgba(255,85,0,0.5);"></div>
+                        <div>
+                            <h3 style="margin-bottom: 0.2rem;">Laranja Intenso (#FF5500)</h3>
+                            <p style="font-size: 1rem;">Cor de Ação, energia, movimento e destaque principal.</p>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-circle" style="background-color: #10B981; box-shadow: 0 0 15px rgba(16,185,129,0.5);"></div>
+                        <div>
+                            <h3 style="margin-bottom: 0.2rem;">Verde Sucesso (#10B981)</h3>
+                            <p style="font-size: 1rem;">Cor funcional para ações positivas, status ativo e confirmações.</p>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-circle" style="background-color: #EF4444; box-shadow: 0 0 15px rgba(239,68,68,0.5);"></div>
+                        <div>
+                            <h3 style="margin-bottom: 0.2rem;">Vermelho Erro (#EF4444)</h3>
+                            <p style="font-size: 1rem;">Cor funcional para alertas, bloqueios, inadimplência e aulas lotadas.</p>
+                        </div>
+                    </div>
+                </div>
+                <img src="Ironlogo-sfundo.png" alt="Logo IronPulse" class="slide-img">
+            </div>
+        </section>
+
+        <!-- Slide 7: A Porta de Entrada -->
+        <section class="slide">
+            <h2>A Porta de Entrada</h2>
+            <div class="content-wrapper">
+                <p style="text-align: center; max-width: 800px; margin: 0 auto;">
+                    Controle de acesso rigoroso e seguro. Integração com catracas e bloqueio automático de alunos com pendências financeiras.
+                </p>
+                <img src="tela-login.png" alt="Logo IronPulse" class="slide-img">
+            </div>
+        </section>
+
+        <!-- Slide 8: Visão Gerencial -->
+        <section class="slide">
+            <h2>O Fim do Caderno Físico</h2>
+            <div class="content-wrapper">
+                <p style="text-align: center; max-width: 800px; margin: 0 auto;">
+                    Dashboard gerencial completo. Visualize KPIs em tempo real: faturamento, alunos ativos, inadimplência e horários de pico.
+                </p>
+                <img src="dash-adm.png" alt="Logo IronPulse" class="slide-img">
+            </div>
+        </section>
+
+        <!-- Slide 9: O Fim do Overbooking -->
+        <section class="slide">
+            <h2>Agenda Inteligente</h2>
+            <div class="grid-2-col" style="align-items: center;">
+                <div>
+                    <h3 style="color: var(--primary);">Controle de Capacidade</h3>
+                    <p>
+                        Diga adeus às aulas superlotadas. O sistema gerencia o limite de vagas por modalidade e bloqueia automaticamente novos agendamentos quando a capacidade máxima é atingida.
+                    </p>
+                    <br>
+                    <p>
+                        Lista de espera automatizada: se alguém cancelar, o próximo da fila é notificado.
+                    </p>
+                </div>
+                <img src="agenda-aln.png" alt="Logo IronPulse" class="slide-img">
+            </div>
+        </section>
+
+        <!-- Slide 10: Autonomia do Aluno -->
+        <section class="slide">
+            <h2>Portal de Autoatendimento</h2>
+            <div class="grid-2-col" style="align-items: center;">
+                <img src="Financeiro.png" alt="Logo IronPulse" class="slide-img">
+                <div>
+                    <h3 style="color: var(--primary);">Menos Fila na Recepção</h3>
+                    <p>
+                        O aluno tem total controle sobre sua jornada. Ele pode visualizar seu plano, histórico de pagamentos, renovar assinaturas e atualizar dados cadastrais diretamente pelo celular.
+                    </p>
+                    <br>
+                    <p>
+                        Reduz a sobrecarga da equipe de recepção, permitindo foco em vendas e relacionamento.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 11: Auto-Agendamento -->
+        <section class="slide">
+            <h2>Agendamento na Palma da Mão</h2>
+            <div class="content-wrapper">
+                <p style="text-align: center; max-width: 800px; margin: 0 auto;">
+                    Praticidade para o aluno reservar seu horário de treino ou aula coletiva com poucos cliques, garantindo sua vaga antecipadamente.
+                </p>
+                <img src="dash-aln.png" alt="Logo IronPulse" class="slide-img">
+            </div>
+        </section>
+
+    </div>
+
+    <button id="prev-btn" class="nav-btn" disabled>⬅ Anterior</button>
+    <div class="slide-indicator"><span id="current-slide">1</span> / 11</div>
+    <button id="next-btn" class="nav-btn">Próximo ➡</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const currentSlideEl = document.getElementById('current-slide');
+            const progressBar = document.getElementById('progress-bar');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+
+            function updateSlider() {
+                slides.forEach((slide, index) => {
+                    slide.classList.remove('active', 'exit');
+                    if (index === currentSlide) {
+                        slide.classList.add('active');
+                    } else if (index < currentSlide) {
+                        slide.classList.add('exit');
+                    }
+                });
+
+                // Update buttons
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === totalSlides - 1;
+
+                // Update indicator
+                currentSlideEl.textContent = currentSlide + 1;
+
+                // Update progress bar
+                const progress = ((currentSlide) / (totalSlides - 1)) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+
+            function nextSlide() {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateSlider();
+                }
+            }
+
+            function prevSlide() {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateSlider();
+                }
+            }
+
+            // Event Listeners
+            nextBtn.addEventListener('click', nextSlide);
+            prevBtn.addEventListener('click', prevSlide);
+
+            // Keyboard Navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    prevSlide();
+                }
+            });
+
+            // Initialize
+            updateSlider();
+        });
+    </script>
+</body>
+</html>
